@@ -2,41 +2,41 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * PermutationMain - Main class for command-line string permutation operations
+ * PermutationCLI - Interactive CLI for generating string permutations
  * 
- * This class provides an interactive interface for generating string permutations
- * and comparing recursive vs iterative approaches.
+ * Provides both interactive and command-line interfaces for exploring
+ * all possible arrangements of characters in strings.
  * 
  * @author Abdullah Ijaz
  * @version 1.0
  */
-public class PermutationMain {
+public class PermutationCLI {
     
     private static Scanner scanner = new Scanner(System.in);
     
     /**
-     * Main method to handle command-line or interactive permutation generation
+     * Main entry point supporting command-line and interactive operation
      * 
      * @param args command-line arguments
      */
     public static void main(String[] args) {
         if (args.length > 0) {
             // Command-line mode
-            processCommandLine(args);
+            parseArguments(args);
         } else {
             // Interactive mode
-            interactiveMode();
+            runInteractive();
         }
     }
     
     /**
-     * Processes command-line arguments for permutation generation
+     * Parses and processes command-line arguments
      * 
      * @param args command-line arguments
      */
-    private static void processCommandLine(String[] args) {
+    private static void parseArguments(String[] args) {
         if (args.length == 1 && args[0].equals("--help")) {
-            printUsage();
+            showHelp();
             return;
         }
         
@@ -60,30 +60,30 @@ public class PermutationMain {
         
         if (input.isEmpty()) {
             System.err.println("ERROR: No input string provided");
-            printUsage();
+            showHelp();
             return;
         }
         
-        generateAndDisplayPermutations(input, allowDuplicates, mode);
+        executeGeneration(input, allowDuplicates, mode);
     }
     
     /**
-     * Interactive mode for permutation generation
+     * Runs interactive mode for exploration of permutations
      */
-    private static void interactiveMode() {
+    private static void runInteractive() {
         System.out.println("================================================");
-        System.out.println("    String Permutation Generator (Interactive)");
+        System.out.println("    Permutation Generator (Interactive)");
         System.out.println("================================================");
         System.out.println();
         
-        boolean running = true;
+        boolean active = true;
         
-        while (running) {
+        while (active) {
             System.out.print("Enter a string (or 'quit' to exit): ");
             String input = scanner.nextLine().trim();
             
             if (input.equalsIgnoreCase("quit") || input.equalsIgnoreCase("exit")) {
-                running = false;
+                active = false;
                 continue;
             }
             
@@ -101,12 +101,12 @@ public class PermutationMain {
                 }
             }
             
-            // Choose duplicate handling
+            // Configure duplicate handling
             System.out.print("Allow duplicate permutations? (y/n) [default: y]: ");
             String duplicateResponse = scanner.nextLine().trim();
             boolean allowDuplicates = duplicateResponse.isEmpty() || duplicateResponse.equalsIgnoreCase("y");
             
-            // Choose algorithm
+            // Select algorithm
             System.out.print("Choose algorithm (recursive/iterative/compare) [default: recursive]: ");
             String modeResponse = scanner.nextLine().trim();
             String mode = modeResponse.isEmpty() ? "recursive" : modeResponse.toLowerCase();
@@ -116,7 +116,7 @@ public class PermutationMain {
                 mode = "recursive";
             }
             
-            generateAndDisplayPermutations(input, allowDuplicates, mode);
+            executeGeneration(input, allowDuplicates, mode);
             System.out.println();
         }
         
@@ -125,31 +125,31 @@ public class PermutationMain {
     }
     
     /**
-     * Generates and displays permutations based on the specified options
+     * Executes permutation generation and displays results
      * 
      * @param input the input string
-     * @param allowDuplicates whether to allow duplicate permutations
-     * @param mode the algorithm mode (recursive, iterative, or compare)
+     * @param allowDuplicates whether to keep duplicate permutations
+     * @param mode the generation mode (recursive, iterative, or compare)
      */
-    private static void generateAndDisplayPermutations(String input, boolean allowDuplicates, String mode) {
+    private static void executeGeneration(String input, boolean allowDuplicates, String mode) {
         System.out.println("\n" + "=".repeat(60));
         System.out.println("Generating permutations for: \"" + input + "\"");
         System.out.println("Allow duplicates: " + allowDuplicates);
         System.out.println("Mode: " + mode);
         System.out.println("=".repeat(60) + "\n");
         
-        StringPermutations permGen = new StringPermutations(allowDuplicates);
+        PermutationGenerator generator = new PermutationGenerator(allowDuplicates);
         long startTime = System.currentTimeMillis();
         
         List<String> permutations;
         
         if (mode.equals("recursive")) {
-            permutations = permGen.generatePermutationsRecursive(input);
+            permutations = generator.generateRecursive(input);
         } else if (mode.equals("iterative")) {
-            permutations = permGen.generatePermutationsIterative(input);
+            permutations = generator.generateIterative(input);
         } else {
-            // Compare mode
-            System.out.println(permGen.comparePerformance(input));
+            // Comparison mode
+            System.out.println(generator.benchmarkBothMethods(input));
             return;
         }
         
@@ -174,11 +174,11 @@ public class PermutationMain {
     }
     
     /**
-     * Prints usage information for the program
+     * Displays usage instructions and examples
      */
-    private static void printUsage() {
+    private static void showHelp() {
         System.out.println("Usage:");
-        System.out.println("  java PermutationMain [OPTIONS] <input_string>");
+        System.out.println("  java PermutationCLI [OPTIONS] <input_string>");
         System.out.println();
         System.out.println("Options:");
         System.out.println("  --recursive      Use recursive algorithm (default)");
@@ -188,9 +188,9 @@ public class PermutationMain {
         System.out.println("  --help           Show this help message");
         System.out.println();
         System.out.println("Examples:");
-        System.out.println("  java PermutationMain abc");
-        System.out.println("  java PermutationMain --iterative --no-duplicates aab");
-        System.out.println("  java PermutationMain --compare hello");
+        System.out.println("  java PermutationCLI abc");
+        System.out.println("  java PermutationCLI --iterative --no-duplicates aab");
+        System.out.println("  java PermutationCLI --compare hello");
         System.out.println();
         System.out.println("Interactive Mode:");
         System.out.println("  Run without arguments to enter interactive mode");
